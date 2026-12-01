@@ -1,0 +1,256 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal AI Chat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body { background:#0b1020; }
+    .glass { background:rgba(20,27,47,.88); backdrop-filter:blur(14px); }
+    .scrollbar::-webkit-scrollbar { width:6px }
+    .scrollbar::-webkit-scrollbar-thumb { background:#334155; border-radius:8px }
+    .bubble { overflow-wrap:anywhere; }
+    .bubble pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#0b1224; padding:12px; border-radius:10px; margin:8px 0; }
+    .bubble code { background:#0b1224; padding:2px 5px; border-radius:5px; }
+    textarea { resize:vertical; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen">
+  <div class="min-h-screen flex">
+    <aside id="sidebar" class="w-72 shrink-0 glass border-r border-slate-800 flex flex-col fixed md:static inset-y-0 left-0 z-30 -translate-x-full md:translate-x-0 transition-transform">
+      <div class="p-4 flex items-center justify-between border-b border-slate-800">
+        <div class="font-bold text-lg">✦ Universal AI</div>
+        <button id="closeSidebar" class="md:hidden text-slate-400 text-xl" aria-label="Close menu">×</button>
+      </div>
+      <div class="p-3">
+        <button id="newChat" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 py-3 font-semibold">＋ New chat</button>
+      </div>
+      <div class="px-4 pt-2 pb-1 text-xs uppercase tracking-wider text-slate-500">Chat history</div>
+      <div id="history" class="scrollbar overflow-y-auto flex-1 px-2 pb-3 space-y-1"></div>
+      <div class="p-3 border-t border-slate-800 space-y-2">
+        <button id="openSettings" class="w-full text-left rounded-lg px-3 py-2 hover:bg-slate-800">⚙ Settings</button>
+        <div class="text-xs text-slate-500 px-3">Your chats are saved in this browser.</div>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 flex flex-col min-h-screen">
+      <header class="h-16 border-b border-slate-800 flex items-center justify-between px-4 md:px-6">
+        <div class="flex items-center gap-3">
+          <button id="menuBtn" class="md:hidden text-xl" aria-label="Open menu">☰</button>
+          <div><div class="font-semibold">AI Assistant</div><div id="modelLabel" class="text-xs text-slate-500">Set your OpenRouter model in Settings</div></div>
+        </div>
+        <button id="headerSettings" class="text-sm rounded-lg border border-slate-700 px-3 py-2 hover:bg-slate-800">Settings</button>
+      </header>
+
+      <section id="messages" class="scrollbar flex-1 overflow-y-auto px-4 py-6 md:px-10">
+        <div id="welcome" class="max-w-2xl mx-auto text-center pt-10 md:pt-20">
+          <div class="text-5xl mb-5">✦</div>
+          <h1 class="text-3xl md:text-4xl font-bold mb-3">What can I help with?</h1>
+          <p class="text-slate-400 mb-8">Connect an OpenRouter model in Settings to start chatting.</p>
+          <div class="grid sm:grid-cols-2 gap-3 text-left">
+            <button class="prompt rounded-xl border border-slate-700 p-4 hover:bg-slate-800" data-prompt="Explain something difficult in simple words."><b>Explain a topic</b><div class="text-sm text-slate-400 mt-1">Make learning easier</div></button>
+            <button class="prompt rounded-xl border border-slate-700 p-4 hover:bg-slate-800" data-prompt="Help me brainstorm a creative project."><b>Brainstorm ideas</b><div class="text-sm text-slate-400 mt-1">Start a new project</div></button>
+            <button class="prompt rounded-xl border border-slate-700 p-4 hover:bg-slate-800" data-prompt="Help me write a simple HTML page."><b>Write code</b><div class="text-sm text-slate-400 mt-1">Build something useful</div></button>
+            <button class="prompt rounded-xl border border-slate-700 p-4 hover:bg-slate-800" data-prompt="Give me a step-by-step study plan."><b>Make a plan</b><div class="text-sm text-slate-400 mt-1">Organize your next steps</div></button>
+          </div>
+        </div>
+        <div id="chatMessages" class="max-w-3xl mx-auto space-y-5"></div>
+      </section>
+
+      <section class="border-t border-slate-800 p-4 md:px-8">
+        <div class="max-w-3xl mx-auto">
+          <form id="chatForm" class="rounded-2xl border border-slate-700 bg-slate-900 p-3 focus-within:border-indigo-500">
+            <textarea id="messageInput" rows="2" placeholder="Message your AI..." class="w-full bg-transparent outline-none px-2 py-1 text-sm" required></textarea>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-xs text-slate-500">AI responses may be inaccurate. Check important information.</span>
+              <button id="sendBtn" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 px-5 py-2 font-semibold text-sm" type="submit">Send ↑</button>
+            </div>
+          </form>
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-3 text-xs text-slate-500">
+            <span>Roblox shortcut: opens Roblox; it does not automate gameplay.</span>
+            <div class="flex gap-2">
+              <input id="gameSearch" placeholder="Search Roblox games" class="w-40 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 outline-none" />
+              <button id="robloxSearch" class="rounded-lg border border-slate-700 px-3 py-2 hover:bg-slate-800">Find games ↗</button>
+              <button id="robloxHome" class="rounded-lg border border-slate-700 px-3 py-2 hover:bg-slate-800">Roblox ↗</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 items-center justify-center p-4">
+    <div class="glass border border-slate-700 rounded-2xl w-full max-w-lg p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-5"><h2 class="text-xl font-bold">Settings</h2><button id="closeSettings" class="text-slate-400 text-2xl">×</button></div>
+      <label class="block text-sm font-medium mb-2" for="apiKey">OpenRouter API key</label>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="sk-or-..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-3 outline-none focus:border-indigo-500" />
+      <p class="text-xs text-amber-300/90 mt-2">This static site stores your key in this browser's LocalStorage. Do not use a shared/public device. For a public deployment, use a secure backend instead.</p>
+      <label class="block text-sm font-medium mt-5 mb-2" for="modelName">Model name</label>
+      <input id="modelName" placeholder="例如: openai/gpt-4o-mini" value="openai/gpt-4o-mini" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-3 outline-none focus:border-indigo-500" />
+      <p class="text-xs text-slate-500 mt-2">Enter a model ID supported by OpenRouter, for example <code>openai/gpt-4o-mini</code>.</p>
+      <div class="flex justify-end gap-2 mt-6">
+        <button id="cancelSettings" class="rounded-xl px-4 py-2 border border-slate-700 hover:bg-slate-800">Cancel</button>
+        <button id="saveSettings" class="rounded-xl px-4 py-2 bg-indigo-600 hover:bg-indigo-500 font-semibold">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = 'universal_ai_chats_v1';
+  const SETTINGS_KEY = 'universal_ai_settings_v1';
+  let chats = load(STORAGE_KEY, []);
+  let settings = load(SETTINGS_KEY, { apiKey: '', model: 'openai/gpt-4o-mini' });
+  let activeId = null;
+  let busy = false;
+
+  function load(key, fallback) {
+    try { const value = JSON.parse(localStorage.getItem(key)); return value ?? fallback; }
+    catch { return fallback; }
+  }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }
+  function id() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function activeChat() { return chats.find(c => c.id === activeId); }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function safeFormat(text) {
+    // Minimal safe formatting: escape HTML first, then add code and line breaks.
+    let out = escapeHtml(text);
+    out = out.replace(/```([\s\S]*?)```/g, (_, code) => '<pre><code>' + code.trim() + '</code></pre>');
+    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+    return out.replace(/\n/g, '<br>');
+  }
+  function createChat() {
+    const chat = { id: id(), title: 'New chat', messages: [], updated: Date.now() };
+    chats.unshift(chat); activeId = chat.id; save(); render();
+  }
+  function renderHistory() {
+    $('history').innerHTML = chats.map(c => `
+      <div class="group flex items-center gap-1 rounded-lg ${c.id === activeId ? 'bg-slate-800' : 'hover:bg-slate-800/70'}">
+        <button class="chatPick min-w-0 flex-1 text-left px-3 py-3 text-sm truncate" data-id="${c.id}">${escapeHtml(c.title)}</button>
+        <button class="deleteChat opacity-60 hover:opacity-100 px-2 py-2 text-slate-400" data-id="${c.id}" title="Delete chat">×</button>
+      </div>`).join('') || '<div class="px-3 py-4 text-sm text-slate-500">No chats yet</div>';
+  }
+  function renderMessages() {
+    const chat = activeChat();
+    const list = chat?.messages || [];
+    $('welcome').classList.toggle('hidden', list.length > 0);
+    $('chatMessages').innerHTML = list.map(m => `
+      <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+        <div class="bubble max-w-[90%] md:max-w-[85%] rounded-2xl px-4 py-3 ${m.role === 'user' ? 'bg-indigo-600' : 'bg-slate-800 border border-slate-700'}">
+          <div class="text-[11px] uppercase tracking-wide opacity-60 mb-1">${m.role === 'user' ? 'You' : 'Assistant'}</div>
+          <div class="text-sm leading-6">${safeFormat(m.content)}</div>
+        </div>
+      </div>`).join('');
+    $('messages').scrollTop = $('messages').scrollHeight;
+  }
+  function render() {
+    renderHistory(); renderMessages();
+    $('modelLabel').textContent = settings.model || 'No model selected';
+  }
+  function openSettings() {
+    $('apiKey').value = settings.apiKey || '';
+    $('modelName').value = settings.model || 'openai/gpt-4o-mini';
+    $('settingsModal').classList.remove('hidden'); $('settingsModal').classList.add('flex');
+  }
+  function closeSettings() {
+    $('settingsModal').classList.add('hidden'); $('settingsModal').classList.remove('flex');
+  }
+  function addMessage(role, content) {
+    let chat = activeChat();
+    if (!chat) { createChat(); chat = activeChat(); }
+    chat.messages.push({ role, content });
+    if (role === 'user' && chat.messages.filter(m => m.role === 'user').length === 1) {
+      chat.title = content.slice(0, 34) + (content.length > 34 ? '…' : '');
+    }
+    chat.updated = Date.now(); chats.sort((a,b) => b.updated - a.updated); save(); render();
+  }
+  async function sendMessage(text) {
+    if (busy || !text.trim()) return;
+    if (!settings.apiKey) { openSettings(); alert('Add your OpenRouter API key in Settings first.'); return; }
+    if (!activeChat()) createChat();
+    addMessage('user', text.trim());
+    const chat = activeChat();
+    busy = true; $('sendBtn').disabled = true; $('sendBtn').textContent = 'Thinking…';
+    const pending = document.createElement('div');
+    pending.id = 'pending'; pending.className = 'text-sm text-slate-400'; pending.textContent = 'Assistant is thinking…';
+    $('chatMessages').appendChild(pending);
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + settings.apiKey,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': location.href,
+          'X-Title': 'Universal AI Chat'
+        },
+        body: JSON.stringify({
+          model: settings.model,
+          messages: chat.messages.map(m => ({ role: m.role, content: m.content }))
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error?.message || `Request failed (${response.status})`);
+      const answer = data?.choices?.[0]?.message?.content;
+      if (!answer) throw new Error('The model returned an empty response.');
+      addMessage('assistant', answer);
+    } catch (err) {
+      addMessage('assistant', 'Sorry, I could not complete that request: ' + err.message + '\n\nCheck your API key, model ID, internet connection, and OpenRouter account limits.');
+    } finally {
+      document.getElementById('pending')?.remove();
+      busy = false; $('sendBtn').disabled = false; $('sendBtn').textContent = 'Send ↑';
+    }
+  }
+
+  $('newChat').addEventListener('click', createChat);
+  $('openSettings').addEventListener('click', openSettings);
+  $('headerSettings').addEventListener('click', openSettings);
+  $('closeSettings').addEventListener('click', closeSettings);
+  $('cancelSettings').addEventListener('click', closeSettings);
+  $('settingsModal').addEventListener('click', e => { if (e.target === $('settingsModal')) closeSettings(); });
+  $('saveSettings').addEventListener('click', () => {
+    settings = { apiKey: $('apiKey').value.trim(), model: $('modelName').value.trim() || 'openai/gpt-4o-mini' };
+    save(); render(); closeSettings();
+  });
+  $('chatForm').addEventListener('submit', e => {
+    e.preventDefault(); const value = $('messageInput').value;
+    $('messageInput').value = ''; sendMessage(value);
+  });
+  $('messageInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chatForm').requestSubmit(); }
+  });
+  $('history').addEventListener('click', e => {
+    const pick = e.target.closest('.chatPick');
+    const del = e.target.closest('.deleteChat');
+    if (pick) { activeId = pick.dataset.id; render(); }
+    if (del) {
+      chats = chats.filter(c => c.id !== del.dataset.id);
+      if (activeId === del.dataset.id) activeId = chats[0]?.id || null;
+      save(); render();
+    }
+  });
+  document.querySelectorAll('.prompt').forEach(btn => btn.addEventListener('click', () => {
+    $('messageInput').value = btn.dataset.prompt; $('messageInput').focus();
+  }));
+  $('robloxHome').addEventListener('click', () => window.open('https://www.roblox.com/home', '_blank', 'noopener,noreferrer'));
+  $('robloxSearch').addEventListener('click', () => {
+    const query = $('gameSearch').value.trim();
+    const url = query ? 'https://www.roblox.com/search/experiences?keyword=' + encodeURIComponent(query) : 'https://www.roblox.com/discover';
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
+  $('menuBtn').addEventListener('click', () => $('sidebar').classList.remove('-translate-x-full'));
+  $('closeSidebar').addEventListener('click', () => $('sidebar').classList.add('-translate-x-full'));
+
+  if (chats.length) activeId = chats[0].id;
+  render();
+})();
+</script>
+</body>
+</html>
